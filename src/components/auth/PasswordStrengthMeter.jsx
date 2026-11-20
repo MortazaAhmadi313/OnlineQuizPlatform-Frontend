@@ -38,25 +38,25 @@ function PasswordStrengthMeter({ password = '' }) {
   }[passedCount]
 
   return (
-    <div className="mt-3 space-y-3">
+    <div className="mt-1.5 space-y-1.5">
 
       {/* Strength Indicator */}
       <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[14px] font-medium text-slate-600">
+        <div className="mb-1 flex items-center justify-between">
+          <span className="text-[10px] font-medium text-slate-600">
             Password Strength
           </span>
 
-          <span className="text-[14px] font-semibold text-slate-700">
+          <span className="text-[10px] font-semibold text-slate-700">
             {strength.label}
           </span>
         </div>
 
-        <div className="flex gap-1.5">
+        <div className="flex gap-1">
           {requirements.map((_, index) => (
             <div
               key={index}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
                 index < passedCount
                   ? strength.color
                   : 'bg-slate-200'
@@ -67,19 +67,19 @@ function PasswordStrengthMeter({ password = '' }) {
       </div>
 
       {/* Password Requirements */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1">
         {requirements.map((item) => {
           const passed = item.test(password)
 
           return (
             <div
               key={item.label}
-              className={`flex items-center gap-2 text-[14px] ${
+              className={`flex items-center gap-1 text-[9px] ${
                 passed ? 'text-emerald-600' : 'text-slate-500'
               }`}
             >
               <span
-                className={`flex h-4 w-4 items-center justify-center rounded-full text-[11px] ${
+                className={`flex h-3 w-3 shrink-0 items-center justify-center rounded-full text-[8px] ${
                   passed
                     ? 'bg-emerald-100'
                     : 'bg-slate-100'

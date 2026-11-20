@@ -12,10 +12,10 @@ import {
 
 import { useAuth } from '../../contexts/AuthContext'
 
-import AuthLayout from '../../components/common/auth/AuthLayout'
-import AuthInput from '../../components/common/auth/AuthInput'
-import AuthButton from '../../components/common/auth/AuthButton'
-import PasswordStrengthMeter from '../../components/common/auth/PasswordStrengthMeter'
+import AuthLayout from '../../components/auth/AuthLayout'
+import AuthInput from '../../components/auth/AuthInput'
+import AuthButton from '../../components/auth/AuthButton'
+import PasswordStrengthMeter from '../../components/auth/PasswordStrengthMeter'
 
 function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register'
@@ -39,7 +39,6 @@ function AuthPage({ mode = 'login' }) {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
-  // Reset form when switching between Login and Register
   useEffect(() => {
     setFormData({
       name: '',
@@ -76,7 +75,6 @@ function AuthPage({ mode = 'login' }) {
     setError('')
     setFieldErrors({})
 
-    // Frontend validation
     if (isRegister) {
       if (formData.password.length < 8) {
         setFieldErrors({
@@ -137,6 +135,7 @@ function AuthPage({ mode = 'login' }) {
         )
       }
 
+      console.error('LOGIN ERROR:', err)
     } finally {
       setIsSubmitting(false)
     }
@@ -147,24 +146,21 @@ function AuthPage({ mode = 'login' }) {
       isRegister={isRegister}
       footer="© 2026 Online Quiz Platform. All rights reserved."
     >
-
       {/* Heading */}
-      <div className="mb-7 text-center">
-
-        <h1 className="text-3xl font-bold tracking-tight text-slate-800">
+      <div className="mb-4 text-center">
+        <h1 className="text-lg font-bold tracking-tight text-slate-800">
           {isRegister ? 'Create Account' : 'Login'}
         </h1>
 
-        <p className="mt-2 text-[15px] text-slate-500">
+        <p className="mt-1 text-[10px] text-slate-500">
           {isRegister
             ? 'Create your account and start learning.'
             : 'Welcome back! Please enter your details.'}
         </p>
-
       </div>
 
       {/* Authentication Form */}
-      <form onSubmit={handleSubmit} className="space-y-7">
+      <form onSubmit={handleSubmit} className="space-y-5">
 
         {/* Full Name */}
         {isRegister && (
@@ -212,10 +208,10 @@ function AuthPage({ mode = 'login' }) {
               <button
                 type="button"
                 onClick={() => setShowPassword((previous) => !previous)}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
             }
           />
@@ -244,15 +240,15 @@ function AuthPage({ mode = 'login' }) {
                 onClick={() =>
                   setShowConfirmPassword((previous) => !previous)
                 }
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
                 aria-label={
                   showConfirmPassword ? 'Hide password' : 'Show password'
                 }
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={19} />
+                  <EyeOff size={14} />
                 ) : (
-                  <Eye size={19} />
+                  <Eye size={14} />
                 )}
               </button>
             }
@@ -263,7 +259,7 @@ function AuthPage({ mode = 'login' }) {
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[9px] text-red-700"
           >
             {error}
           </div>
@@ -275,13 +271,13 @@ function AuthPage({ mode = 'login' }) {
           loadingText={isRegister ? 'Creating account...' : 'Signing in...'}
         >
           <span>{isRegister ? 'Create Account' : 'Login'}</span>
-          <ArrowRight size={18} />
+          <ArrowRight size={14} />
         </AuthButton>
 
       </form>
 
       {/* Mobile Switch */}
-      <p className="mt-6 text-center text-[15px] text-slate-500 lg:hidden">
+      <p className="mt-3 text-center text-[10px] text-slate-500 lg:hidden">
         {isRegister
           ? 'Already have an account? '
           : "Don't have an account? "}

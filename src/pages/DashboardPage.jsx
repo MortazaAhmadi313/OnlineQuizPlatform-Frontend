@@ -1,83 +1,230 @@
-import { useNavigate } from 'react-router-dom'
-import { LogOut, GraduationCap } from 'lucide-react'
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { useAuth } from '../contexts/AuthContext'
+import {
+  Users,
+  BookOpen,
+  ClipboardList,
+  GraduationCap,
+  CheckCircle,
+  Trophy,
+  FolderOpen,
+} from "lucide-react";
 
-function DashboardPage({ title, description }) {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
+import { useAuth } from "../contexts/AuthContext";
+import { getDashboard } from "../services/dashboardService";
 
+import DashboardLayout from "../layouts/DashboardLayout";
+import StatCard from "../components/dashboard/StatCard";
+import RecentActivity from "../components/dashboard/RecentActivity";
+
+// Role-based statistics configuration
+const statConfig = {
+  admin: [
+    {
+      key: "total_users",
+      title: "Total Users",
+      icon: Users,
+      iconColor: "bg-blue-50 text-blue-600",
+    },
+    {
+      key: "total_quizzes",
+      title: "Total Quizzes",
+      icon: ClipboardList,
+      iconColor: "bg-violet-50 text-violet-600",
+    },
+    {
+      key: "published_quizzes",
+      title: "Published Quizzes",
+      icon: BookOpen,
+      iconColor: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      key: "total_attempts",
+      title: "Total Attempts",
+      icon: CheckCircle,
+      iconColor: "bg-amber-50 text-amber-600",
+    },
+  ],
+
+  teacher: [
+    {
+      key: "total_quizzes",
+      title: "My Quizzes",
+      icon: ClipboardList,
+      iconColor: "bg-violet-50 text-violet-600",
+    },
+    {
+      key: "published_quizzes",
+      title: "Published Quizzes",
+      icon: BookOpen,
+      iconColor: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      key: "total_attempts",
+      title: "Total Attempts",
+      icon: CheckCircle,
+      iconColor: "bg-amber-50 text-amber-600",
+    },
+    {
+      key: "total_students",
+      title: "My Students",
+      icon: GraduationCap,
+      iconColor: "bg-blue-50 text-blue-600",
+    },
+  ],
+
+  student: [
+    {
+      key: "available_quizzes",
+      title: "Available Quizzes",
+      icon: BookOpen,
+      iconColor: "bg-blue-50 text-blue-600",
+    },
+    {
+      key: "total_attempts",
+      title: "Total Attempts",
+      icon: ClipboardList,
+      iconColor: "bg-violet-50 text-violet-600",
+    },
+    {
+      key: "completed_attempts",
+      title: "Completed Quizzes",
+      icon: CheckCircle,
+      iconColor: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      key: "best_score",
+      title: "Best Score",
+      icon: Trophy,
+      iconColor: "bg-amber-50 text-amber-600",
+    },
+  ],
+};
+
+function DashboardPage() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch dashboard data
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getDashboard();
+        setDashboard(data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Unable to load dashboard data. Please try again.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  // Logout handler
   const handleLogout = async () => {
-    await logout()
+    await logout();
+    navigate("/login", { replace: true });
+  };
 
-    navigate('/login', { replace: true })
-  }
+  const role = user?.role;
+  const stats = dashboard?.stats || {};
+  const cards = statConfig[role] || [];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <DashboardLayout user={user} onLogout={handleLogout}>
+      <div className="mx-auto max-w-7xl space-y-6">
+        <section>
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">
+            Welcome back, {user?.name || "User"}!
+          </h1>
 
-      {/* Navbar */}
-      <header className="border-b border-slate-200 bg-white px-6 py-4">
-
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-indigo-600 p-2 text-white">
-              <GraduationCap size={24} />
-            </div>
-
-            <span className="text-lg font-bold text-slate-900">
-              Online Quiz Platform
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4">
-
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold text-slate-800">
-                {user?.name}
-              </p>
-
-              <p className="text-xs capitalize text-slate-500">
-                {user?.role}
-              </p>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100"
-            >
-              <LogOut size={17} />
-              Logout
-            </button>
-
-          </div>
-
-        </div>
-
-      </header>
-
-      {/* Dashboard Content */}
-      <main className="mx-auto max-w-7xl px-6 py-10">
-
-        <h1 className="text-3xl font-bold text-slate-900">
-          {title}
-        </h1>
-
-        <p className="mt-3 text-slate-500">
-          {description}
-        </p>
-
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <p className="text-slate-600">
-            Dashboard content will be implemented soon.
+          <p className="mt-1 text-xs text-slate-500">
+            Here is an overview of your quiz platform.
           </p>
-        </div>
+        </section>
 
-      </main>
+        {/* Loading State */}
+        {loading && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
 
-    </div>
-  )
+            <p className="mt-3 text-sm text-slate-500">Loading dashboard...</p>
+          </div>
+        )}
+
+        {/* Error State */}
+        {!loading && error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {/* Dashboard Content */}
+        {!loading && !error && dashboard && (
+          <>
+            {/* Main Statistics */}
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              {cards.map((card) => (
+                <StatCard
+                  key={card.key}
+                  title={card.title}
+                  value={stats[card.key] ?? 0}
+                  icon={card.icon}
+                  iconColor={card.iconColor}
+                />
+              ))}
+            </section>
+
+            {/* Admin Additional Statistics */}
+            {role === "admin" && (
+              <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+                <StatCard
+                  title="Total Students"
+                  value={stats.total_students}
+                  icon={GraduationCap}
+                  iconColor="bg-blue-50 text-blue-600"
+                />
+
+                <StatCard
+                  title="Total Teachers"
+                  value={stats.total_teachers}
+                  icon={Users}
+                  iconColor="bg-orange-50 text-orange-600"
+                />
+
+                <StatCard
+                  title="Total Categories"
+                  value={stats.total_categories}
+                  icon={FolderOpen}
+                  iconColor="bg-teal-50 text-teal-600"
+                />
+              </section>
+            )}
+
+            {/* Recent Activity */}
+            <section>
+              <RecentActivity
+                activities={dashboard.recent_activity || []}
+                role={role}
+              />
+            </section>
+          </>
+        )}
+      </div>
+    </DashboardLayout>
+  );
 }
 
-export default DashboardPage
+export default DashboardPage;

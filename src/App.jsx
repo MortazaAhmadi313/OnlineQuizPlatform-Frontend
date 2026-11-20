@@ -1,35 +1,35 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import { useAuth } from './contexts/AuthContext'
+import { useAuth } from "./contexts/AuthContext";
 
-import ProtectedRoute from './routes/ProtectedRoute'
-import GuestRoute from './routes/GuestRoute'
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
 
-import PlaceholderPage from './pages/PlaceholderPage'
-import DashboardPage from './pages/DashboardPage'
-import AuthPage from './pages/auth/AuthPage'
+import PlaceholderPage from "./pages/PlaceholderPage";
+import DashboardPage from "./pages/DashboardPage";
+import AuthPage from "./pages/auth/AuthPage";
+
+import AdminLayout from "./layouts/AdminLayout";
+import CategoriesPage from "./pages/admin/CategoriesPage";
+
+import UsersPage from "./pages/admin/UsersPage";
 
 function HomeRedirect() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-slate-600">Loading...</p>
       </div>
-    )
+    );
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace />;
   }
 
-  return <Navigate to={`/${user.role}/dashboard`} replace />
+  return <Navigate to={`/${user.role}/dashboard`} replace />;
 }
 
 function App() {
@@ -41,19 +41,13 @@ function App() {
 
         {/* Guest Routes */}
         <Route element={<GuestRoute />}>
-          <Route
-            path="/login"
-            element={<AuthPage mode="login" />}
-          />
+          <Route path="/login" element={<AuthPage mode="login" />} />
 
-          <Route
-            path="/register"
-            element={<AuthPage mode="register" />}
-          />
+          <Route path="/register" element={<AuthPage mode="register" />} />
         </Route>
 
         {/* Admin Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
           <Route
             path="/admin"
             element={<Navigate to="/admin/dashboard" replace />}
@@ -70,8 +64,13 @@ function App() {
           />
         </Route>
 
+        <Route element={<AdminLayout />}>
+          <Route path="/admin/categories" element={<CategoriesPage />} />
+          <Route path="/admin/users" element={<UsersPage />} />
+        </Route>
+
         {/* Teacher Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['teacher']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["teacher"]} />}>
           <Route
             path="/teacher"
             element={<Navigate to="/teacher/dashboard" replace />}
@@ -89,7 +88,7 @@ function App() {
         </Route>
 
         {/* Student Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+        <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
           <Route
             path="/student"
             element={<Navigate to="/student/dashboard" replace />}
@@ -118,7 +117,7 @@ function App() {
         />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
