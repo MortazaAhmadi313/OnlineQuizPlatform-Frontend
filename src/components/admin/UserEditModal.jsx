@@ -8,6 +8,8 @@ import {
   Save,
 } from "lucide-react";
 
+import { useLanguage } from "../../contexts/LanguageContext";
+
 function UserEditModal({
   user,
   onClose,
@@ -15,6 +17,36 @@ function UserEditModal({
   isSubmitting = false,
   error = "",
 }) {
+  const { isDari } = useLanguage();
+
+  const text = {
+    editUser: isDari ? "ویرایش کاربر" : "Edit User",
+    description: isDari
+      ? "به‌روزرسانی معلومات حساب کاربری"
+      : "Update user account information",
+    close: isDari ? "بستن" : "Close",
+    userId: isDari ? "شناسه کاربر" : "User ID",
+    fullName: isDari ? "نام کامل" : "Full Name",
+    enterName: isDari ? "نام کامل را وارد کنید" : "Enter full name",
+    email: isDari ? "آدرس ایمیل" : "Email Address",
+    enterEmail: isDari ? "آدرس ایمیل را وارد کنید" : "Enter email address",
+    accountRole: isDari ? "نقش حساب کاربری" : "Account Role",
+    student: isDari ? "شاگرد" : "Student",
+    teacher: isDari ? "استاد" : "Teacher",
+    admin: isDari ? "مدیر" : "Admin",
+    newPassword: isDari ? "رمز عبور جدید" : "New Password",
+    optional: isDari ? "(اختیاری)" : "(Optional)",
+    keepPassword: isDari
+      ? "برای حفظ رمز عبور فعلی، این قسمت را خالی بگذارید"
+      : "Leave empty to keep current password",
+    passwordHint: isDari
+      ? "رمز عبور باید حداقل ۸ کاراکتر داشته باشد."
+      : "Password must contain at least 8 characters.",
+    cancel: isDari ? "لغو" : "Cancel",
+    saving: isDari ? "در حال ذخیره..." : "Saving...",
+    saveChanges: isDari ? "ذخیره تغییرات" : "Save Changes",
+  };
+
   const [formData, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -84,11 +116,11 @@ function UserEditModal({
               id="edit-user-title"
               className="text-[13px] font-bold text-slate-800"
             >
-              Edit User
+              {text.editUser}
             </h2>
 
             <p className="mt-0.5 text-[10px] text-slate-400">
-              Update user account information
+              {text.description}
             </p>
           </div>
 
@@ -96,7 +128,7 @@ function UserEditModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label="Close"
+            aria-label={text.close}
             className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={15} />
@@ -108,7 +140,7 @@ function UserEditModal({
           <div className="space-y-3 p-4">
             {/* User ID */}
             <div className="rounded-lg border border-indigo-100 bg-indigo-50/50 px-3 py-2">
-              <p className="text-[9px] text-slate-400">User ID</p>
+              <p className="text-[9px] text-slate-400">{text.userId}</p>
 
               <p className="mt-0.5 text-[11px] font-bold text-indigo-700">
                 #{user.id}
@@ -121,7 +153,7 @@ function UserEditModal({
                 htmlFor="edit-user-name"
                 className="mb-1.5 block text-[10px] font-semibold text-slate-600"
               >
-                Full Name
+                {text.fullName}
               </label>
 
               <div className="relative">
@@ -140,7 +172,7 @@ function UserEditModal({
                   maxLength={255}
                   autoComplete="name"
                   className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-[11px] text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
-                  placeholder="Enter full name"
+                  placeholder={text.enterName}
                 />
               </div>
             </div>
@@ -151,7 +183,7 @@ function UserEditModal({
                 htmlFor="edit-user-email"
                 className="mb-1.5 block text-[10px] font-semibold text-slate-600"
               >
-                Email Address
+                {text.email}
               </label>
 
               <div className="relative">
@@ -170,7 +202,7 @@ function UserEditModal({
                   maxLength={255}
                   autoComplete="email"
                   className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-[11px] text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
-                  placeholder="Enter email address"
+                  placeholder={text.enterEmail}
                 />
               </div>
             </div>
@@ -181,7 +213,7 @@ function UserEditModal({
                 htmlFor="edit-user-role"
                 className="mb-1.5 block text-[10px] font-semibold text-slate-600"
               >
-                Account Role
+                {text.accountRole}
               </label>
 
               <div className="relative">
@@ -198,9 +230,9 @@ function UserEditModal({
                   required
                   className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-[11px] text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                 >
-                  <option value="student">Student</option>
-                  <option value="teacher">Teacher</option>
-                  <option value="admin">Admin</option>
+                  <option value="student">{text.student}</option>
+                  <option value="teacher">{text.teacher}</option>
+                  <option value="admin">{text.admin}</option>
                 </select>
               </div>
             </div>
@@ -211,9 +243,9 @@ function UserEditModal({
                 htmlFor="edit-user-password"
                 className="mb-1.5 block text-[10px] font-semibold text-slate-600"
               >
-                New Password
+                {text.newPassword}
                 <span className="ml-1 font-normal text-slate-400">
-                  (Optional)
+                  {text.optional}
                 </span>
               </label>
 
@@ -233,12 +265,12 @@ function UserEditModal({
                   maxLength={255}
                   autoComplete="new-password"
                   className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-[11px] text-slate-700 outline-none transition placeholder:text-[9px] focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
-                  placeholder="Leave empty to keep current password"
+                  placeholder={text.keepPassword}
                 />
               </div>
 
               <p className="mt-1 text-[9px] text-slate-400">
-                Password must contain at least 8 characters.
+                {text.passwordHint}
               </p>
             </div>
 
@@ -262,7 +294,7 @@ function UserEditModal({
               disabled={isSubmitting}
               className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[9px] font-semibold text-rose-600 transition-all hover:border-rose-300 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {text.cancel}
             </button>
 
             {/* Save Button */}
@@ -271,7 +303,7 @@ function UserEditModal({
               disabled={isSubmitting}
               className="rounded-lg bg-indigo-600 px-3 py-1.5 text-[9px] font-semibold text-white shadow-sm shadow-indigo-200 transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Saving..." : "Save Changes"}
+              {isSubmitting ? text.saving : text.saveChanges}
             </button>
           </div>
         </form>

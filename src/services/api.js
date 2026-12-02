@@ -9,7 +9,7 @@ const api = axios.create({
   timeout: 15000,
 })
 
-// Attach authentication token to requests
+// Request Interceptor
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('access_token')
@@ -18,12 +18,17 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`
     }
 
+    // Handle FormData requests
+    if (config.data instanceof FormData) {
+      config.headers.delete('Content-Type')
+    }
+
     return config
   },
   (error) => Promise.reject(error)
 )
 
-// Handle unauthorized responses
+// Response Interceptor
 api.interceptors.response.use(
   (response) => response,
   (error) => {

@@ -1,10 +1,17 @@
+import { useLanguage } from '../../contexts/LanguageContext'
+
 function DataTable({
   columns,
   data = [],
   loading = false,
-  emptyMessage = 'No data found.',
+  emptyMessage,
   keyField = 'id',
 }) {
+  const { isDari } = useLanguage()
+
+  const translatedEmptyMessage =
+    emptyMessage || (isDari ? 'اطلاعاتی یافت نشد.' : 'No data found.')
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[600px] text-left">
@@ -33,7 +40,7 @@ function DataTable({
                 <div className="mx-auto h-6 w-6 animate-spin rounded-full border-[2.5px] border-indigo-600 border-t-transparent" />
 
                 <p className="mt-2 text-xs text-slate-500">
-                  Loading data...
+                  {isDari ? 'در حال بارگذاری اطلاعات...' : 'Loading data...'}
                 </p>
               </td>
             </tr>
@@ -48,7 +55,7 @@ function DataTable({
                 </div>
 
                 <p className="mt-3 text-xs font-medium text-slate-600">
-                  {emptyMessage}
+                  {translatedEmptyMessage}
                 </p>
               </td>
             </tr>

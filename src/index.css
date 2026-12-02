@@ -177,3 +177,45 @@ img {
   color: #7394e9;
   background-color: #ffffff;
 }
+
+/* =========================================
+   LANGUAGE SYSTEM
+========================================= */
+
+/* English */
+:root[data-language="en"] body {
+  font-family:
+    "Inter",
+    "Vazirmatn",
+    sans-serif;
+}
+
+/* Dari */
+:root[data-language="fa"] body {
+  font-family:
+    "Vazirmatn",
+    "Inter",
+    sans-serif;
+}
+
+/* Dari typography */
+:root[lang="fa"] {
+  font-family: "Vazirmatn", sans-serif;
+}
+
+:root[lang="fa"] body {
+  font-family: "Vazirmatn", sans-serif;
+}
+
+/* Language dropdown animation */
+@keyframes languageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

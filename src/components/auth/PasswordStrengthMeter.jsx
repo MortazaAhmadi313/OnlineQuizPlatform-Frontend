@@ -1,27 +1,31 @@
-const requirements = [
-  {
-    label: 'At least 8 characters',
-    test: (password) => password.length >= 8,
-  },
-  {
-    label: 'One uppercase letter',
-    test: (password) => /[A-Z]/.test(password),
-  },
-  {
-    label: 'One lowercase letter',
-    test: (password) => /[a-z]/.test(password),
-  },
-  {
-    label: 'One number',
-    test: (password) => /\d/.test(password),
-  },
-  {
-    label: 'One special character',
-    test: (password) => /[^A-Za-z0-9]/.test(password),
-  },
-]
+import { useLanguage } from '../../contexts/LanguageContext'
 
 function PasswordStrengthMeter({ password = '' }) {
+  const { isDari } = useLanguage()
+
+  const requirements = [
+    {
+      label: isDari ? 'حداقل ۸ کاراکتر' : 'At least 8 characters',
+      test: (password) => password.length >= 8,
+    },
+    {
+      label: isDari ? 'یک حرف بزرگ انگلیسی' : 'One uppercase letter',
+      test: (password) => /[A-Z]/.test(password),
+    },
+    {
+      label: isDari ? 'یک حرف کوچک انگلیسی' : 'One lowercase letter',
+      test: (password) => /[a-z]/.test(password),
+    },
+    {
+      label: isDari ? 'یک عدد' : 'One number',
+      test: (password) => /\d/.test(password),
+    },
+    {
+      label: isDari ? 'یک علامت خاص' : 'One special character',
+      test: (password) => /[^A-Za-z0-9]/.test(password),
+    },
+  ]
+
   if (!password) return null
 
   const passedCount = requirements.filter((item) =>
@@ -29,22 +33,39 @@ function PasswordStrengthMeter({ password = '' }) {
   ).length
 
   const strength = {
-    0: { label: 'Very Weak', color: 'bg-red-500' },
-    1: { label: 'Weak', color: 'bg-red-500' },
-    2: { label: 'Fair', color: 'bg-orange-500' },
-    3: { label: 'Good', color: 'bg-yellow-500' },
-    4: { label: 'Strong', color: 'bg-emerald-500' },
-    5: { label: 'Very Strong', color: 'bg-emerald-600' },
+    0: {
+      label: isDari ? 'بسیار ضعیف' : 'Very Weak',
+      color: 'bg-red-500',
+    },
+    1: {
+      label: isDari ? 'ضعیف' : 'Weak',
+      color: 'bg-red-500',
+    },
+    2: {
+      label: isDari ? 'متوسط' : 'Fair',
+      color: 'bg-orange-500',
+    },
+    3: {
+      label: isDari ? 'خوب' : 'Good',
+      color: 'bg-yellow-500',
+    },
+    4: {
+      label: isDari ? 'قوی' : 'Strong',
+      color: 'bg-emerald-500',
+    },
+    5: {
+      label: isDari ? 'بسیار قوی' : 'Very Strong',
+      color: 'bg-emerald-600',
+    },
   }[passedCount]
 
   return (
     <div className="mt-1.5 space-y-1.5">
-
       {/* Strength Indicator */}
       <div>
         <div className="mb-1 flex items-center justify-between">
           <span className="text-[10px] font-medium text-slate-600">
-            Password Strength
+            {isDari ? 'قدرت رمز عبور' : 'Password Strength'}
           </span>
 
           <span className="text-[10px] font-semibold text-slate-700">
@@ -93,7 +114,6 @@ function PasswordStrengthMeter({ password = '' }) {
           )
         })}
       </div>
-
     </div>
   )
 }

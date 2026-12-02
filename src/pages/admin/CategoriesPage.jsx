@@ -8,6 +8,8 @@ import {
   deleteCategory,
 } from "../../services/categoryService";
 
+import { useLanguage } from "../../contexts/LanguageContext";
+
 import PageHeader from "../../components/common/PageHeader";
 import SearchInput from "../../components/common/SearchInput";
 import DataTable from "../../components/common/DataTable";
@@ -17,6 +19,57 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import CategoryForm from "../../components/admin/CategoryForm";
 
 function CategoriesPage() {
+  const { isDari } = useLanguage();
+
+  const text = {
+    title: isDari ? "دسته‌بندی‌ها" : "Categories",
+    description: isDari
+      ? "دسته‌بندی‌های آزمون را مدیریت و تنظیم کنید."
+      : "Manage and organize quiz categories.",
+    addCategory: isDari ? "افزودن دسته‌بندی" : "Add Category",
+    allCategories: isDari ? "تمام دسته‌بندی‌ها" : "All Categories",
+    showing: isDari ? "نمایش" : "Showing",
+    of: isDari ? "از" : "of",
+    categories: isDari ? "دسته‌بندی" : "categories",
+    search: isDari ? "جستجوی دسته‌بندی‌ها..." : "Search categories...",
+    categoryName: isDari ? "نام دسته‌بندی" : "Category Name",
+    descriptionLabel: isDari ? "توضیحات" : "Description",
+    noDescription: isDari ? "بدون توضیحات" : "No description",
+    actions: isDari ? "عملیات" : "Actions",
+    edit: isDari ? "ویرایش دسته‌بندی" : "Edit category",
+    delete: isDari ? "حذف دسته‌بندی" : "Delete category",
+    noSearchResults: isDari
+      ? "هیچ دسته‌بندی مطابق جستجوی شما پیدا نشد."
+      : "No categories match your search.",
+    noCategories: isDari
+      ? "هنوز هیچ دسته‌بندی ایجاد نشده است."
+      : "No categories have been created yet.",
+    categoryUpdated: isDari
+      ? "دسته‌بندی با موفقیت به‌روزرسانی شد."
+      : "Category updated successfully.",
+    categoryCreated: isDari
+      ? "دسته‌بندی با موفقیت ایجاد شد."
+      : "Category created successfully.",
+    saveError: isDari
+      ? "ذخیره دسته‌بندی ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Unable to save category. Please try again.",
+    categoryDeleted: isDari
+      ? "دسته‌بندی با موفقیت حذف شد."
+      : "Category deleted successfully.",
+    deleteError: isDari
+      ? "حذف دسته‌بندی ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Unable to delete category. Please try again.",
+    loadError: isDari
+      ? "بارگذاری دسته‌بندی‌ها ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Unable to load categories. Please try again.",
+    deleteTitle: isDari ? "حذف دسته‌بندی" : "Delete Category",
+    deleteConfirmation: isDari
+      ? "آیا مطمئن هستید که می‌خواهید این دسته‌بندی را حذف کنید؟ این عملیات قابل بازگشت نیست."
+      : "Are you sure you want to delete this category? This action cannot be undone.",
+    confirmDelete: isDari ? "حذف" : "Delete",
+    cancel: isDari ? "لغو" : "Cancel",
+  };
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,8 +128,7 @@ function CategoriesPage() {
         });
       } catch (err) {
         setError(
-          err.response?.data?.message ||
-            "Unable to load categories. Please try again.",
+          err.response?.data?.message || text.loadError
         );
       } finally {
         setLoading(false);
@@ -86,7 +138,7 @@ function CategoriesPage() {
     const timer = setTimeout(fetchCategories, 300);
 
     return () => clearTimeout(timer);
-  }, [search, currentPage, refreshKey]);
+  }, [search, currentPage, refreshKey, isDari]);
 
   // Open create form
   const handleCreate = () => {
@@ -129,14 +181,14 @@ function CategoriesPage() {
         await updateCategory(selectedCategory.id, formData);
 
         setToast({
-          message: "Category updated successfully.",
+          message: text.categoryUpdated,
           type: "success",
         });
       } else {
         await createCategory(formData);
 
         setToast({
-          message: "Category created successfully.",
+          message: text.categoryCreated,
           type: "success",
         });
 
@@ -157,8 +209,7 @@ function CategoriesPage() {
 
       setToast({
         message:
-          err.response?.data?.message ||
-          "Unable to save category. Please try again.",
+          err.response?.data?.message || text.saveError,
         type: "error",
       });
     } finally {
@@ -188,7 +239,7 @@ function CategoriesPage() {
       await deleteCategory(categoryToDelete.id);
 
       setToast({
-        message: "Category deleted successfully.",
+        message: text.categoryDeleted,
         type: "success",
       });
 
@@ -205,8 +256,7 @@ function CategoriesPage() {
 
       setToast({
         message:
-          err.response?.data?.message ||
-          "Unable to delete category. Please try again.",
+          err.response?.data?.message || text.deleteError,
         type: "error",
       });
     } finally {
@@ -218,30 +268,32 @@ function CategoriesPage() {
   const columns = [
     {
       key: "name",
-      label: "Category Name",
+      label: text.categoryName,
       render: (category) => (
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
             <Tag size={15} />
           </div>
 
-          <span className="font-semibold text-indigo-700">{category.name}</span>
+          <span className="font-semibold text-indigo-700">
+            {category.name}
+          </span>
         </div>
       ),
     },
     {
       key: "description",
-      label: "Description",
+      label: text.descriptionLabel,
       className: "max-w-md",
       render: (category) => (
         <span className="line-clamp-2 text-slate-500">
-          {category.description || "No description"}
+          {category.description || text.noDescription}
         </span>
       ),
     },
     {
       key: "actions",
-      label: "Actions",
+      label: text.actions,
       className: "w-24 text-right",
       render: (category) => (
         <div className="flex justify-end gap-1">
@@ -249,8 +301,8 @@ function CategoriesPage() {
           <button
             type="button"
             onClick={() => handleEdit(category)}
-            title="Edit category"
-            aria-label={`Edit ${category.name}`}
+            title={text.edit}
+            aria-label={`${text.edit}: ${category.name}`}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 transition-all duration-200 hover:bg-indigo-600 hover:text-white"
           >
             <Pencil size={15} />
@@ -260,8 +312,8 @@ function CategoriesPage() {
           <button
             type="button"
             onClick={() => handleDelete(category)}
-            title="Delete category"
-            aria-label={`Delete ${category.name}`}
+            title={text.delete}
+            aria-label={`${text.delete}: ${category.name}`}
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white"
           >
             <Trash2 size={15} />
@@ -275,16 +327,16 @@ function CategoriesPage() {
     <div className="mx-auto max-w-7xl space-y-5">
       {/* Page Header */}
       <PageHeader
-        title="Categories"
-        description="Manage and organize quiz categories."
+        title={text.title}
+        description={text.description}
         action={
           <button
             type="button"
             onClick={handleCreate}
-            className="flex h-9 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-indigo-700"
+            className="group flex w-fit items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 px-3.5 py-2 text-[11px] font-semibold text-white shadow-md shadow-indigo-200/70 transition-all duration-200 hover:shadow-lg hover:shadow-indigo-300/70"
           >
             <Plus size={15} />
-            Add Category
+            {text.addCategory}
           </button>
         }
       />
@@ -294,12 +346,12 @@ function CategoriesPage() {
         <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/40 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <h2 className="text-sm font-semibold text-slate-800">
-              All Categories
+              {text.allCategories}
             </h2>
 
             <p className="mt-1 text-[11px] text-slate-500">
-              Showing {pagination.from}–{pagination.to} of {pagination.total}{" "}
-              categories
+              {text.showing} {pagination.from}–{pagination.to} {text.of}{" "}
+              {pagination.total} {text.categories}
             </p>
           </div>
 
@@ -309,7 +361,7 @@ function CategoriesPage() {
               setSearch(value);
               setCurrentPage(1);
             }}
-            placeholder="Search categories..."
+            placeholder={text.search}
           />
         </div>
 
@@ -327,8 +379,8 @@ function CategoriesPage() {
           loading={loading}
           emptyMessage={
             search
-              ? "No categories match your search."
-              : "No categories have been created yet."
+              ? text.noSearchResults
+              : text.noCategories
           }
         />
 
@@ -358,14 +410,16 @@ function CategoriesPage() {
         isOpen={Boolean(categoryToDelete)}
         onClose={handleCloseDelete}
         onConfirm={handleConfirmDelete}
-        title="Delete Category"
+        title={text.deleteTitle}
         message={
           categoryToDelete
-            ? `Are you sure you want to delete "${categoryToDelete.name}"? This action cannot be undone.`
+            ? isDari
+              ? `آیا مطمئن هستید که می‌خواهید دسته‌بندی «${categoryToDelete.name}» را حذف کنید؟ این عملیات قابل بازگشت نیست.`
+              : `Are you sure you want to delete "${categoryToDelete.name}"? This action cannot be undone.`
             : ""
         }
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={text.confirmDelete}
+        cancelText={text.cancel}
         loading={deleting}
       />
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Modal from "../common/Modal";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 function CategoryForm({
   isOpen,
@@ -10,6 +11,25 @@ function CategoryForm({
   errors = {},
   onClearError,
 }) {
+  const { isDari } = useLanguage();
+
+  const text = {
+    editTitle: isDari ? "ویرایش دسته‌بندی" : "Edit Category",
+    addTitle: isDari ? "افزودن دسته‌بندی جدید" : "Add New Category",
+    categoryName: isDari ? "نام دسته‌بندی" : "Category Name",
+    namePlaceholder: isDari ? "مثلاً برنامه‌نویسی" : "e.g. Programming",
+    maxCharacters: isDari ? "حداکثر ۱۰۰ حرف." : "Maximum 100 characters.",
+    description: isDari ? "توضیحات" : "Description",
+    optional: isDari ? "(اختیاری)" : "(Optional)",
+    descriptionPlaceholder: isDari
+      ? "توضیحات کوتاهی بنویسید..."
+      : "Write a short description...",
+    cancel: isDari ? "لغو" : "Cancel",
+    saving: isDari ? "در حال ذخیره..." : "Saving...",
+    saveChanges: isDari ? "ذخیره تغییرات" : "Save Changes",
+    createCategory: isDari ? "ایجاد دسته‌بندی" : "Create Category",
+  };
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
@@ -40,7 +60,7 @@ function CategoryForm({
     <Modal
       isOpen={isOpen}
       onClose={loading ? () => {} : onClose}
-      title={isEditing ? "Edit Category" : "Add New Category"}
+      title={isEditing ? text.editTitle : text.addTitle}
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -50,7 +70,7 @@ function CategoryForm({
             htmlFor="category-name"
             className="mb-1.5 block text-xs font-medium text-slate-700"
           >
-            Category Name
+            {text.categoryName}
             <span className="ml-1 text-red-500">*</span>
           </label>
 
@@ -62,7 +82,7 @@ function CategoryForm({
               setName(event.target.value);
               onClearError?.("name");
             }}
-            placeholder="e.g. Programming"
+            placeholder={text.namePlaceholder}
             maxLength={100}
             required
             disabled={loading}
@@ -87,7 +107,7 @@ function CategoryForm({
             </p>
           ) : (
             <p className="mt-1 text-[10px] text-slate-400">
-              Maximum 100 characters.
+              {text.maxCharacters}
             </p>
           )}
         </div>
@@ -98,8 +118,8 @@ function CategoryForm({
             htmlFor="category-description"
             className="mb-1.5 block text-xs font-medium text-slate-700"
           >
-            Description
-            <span className="ml-1 text-slate-400">(Optional)</span>
+            {text.description}
+            <span className="ml-1 text-slate-400">{text.optional}</span>
           </label>
 
           <textarea
@@ -109,12 +129,14 @@ function CategoryForm({
               setDescription(event.target.value);
               onClearError?.("description");
             }}
-            placeholder="Write a short description..."
+            placeholder={text.descriptionPlaceholder}
             rows={4}
             disabled={loading}
             aria-invalid={hasError("description")}
             aria-describedby={
-              hasError("description") ? "category-description-error" : undefined
+              hasError("description")
+                ? "category-description-error"
+                : undefined
             }
             className={`w-full resize-none rounded-lg border bg-white px-3 py-2.5 text-[11px] leading-5 text-slate-700 outline-none transition duration-200 placeholder:text-[11px] placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 ${
               hasError("description")
@@ -141,7 +163,7 @@ function CategoryForm({
             disabled={loading}
             className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
           >
-            Cancel
+            {text.cancel}
           </button>
 
           <button
@@ -154,10 +176,10 @@ function CategoryForm({
             )}
 
             {loading
-              ? "Saving..."
+              ? text.saving
               : isEditing
-                ? "Save Changes"
-                : "Create Category"}
+                ? text.saveChanges
+                : text.createCategory}
           </button>
         </div>
       </form>

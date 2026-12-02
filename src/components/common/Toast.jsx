@@ -5,6 +5,7 @@ import {
   Info,
   X,
 } from 'lucide-react'
+import { useLanguage } from '../../contexts/LanguageContext'
 
 const toastStyles = {
   success: {
@@ -32,6 +33,8 @@ function Toast({
   type = 'success',
   onClose,
 }) {
+  const { isDari } = useLanguage()
+
   useEffect(() => {
     if (!message) return
 
@@ -64,7 +67,7 @@ function Toast({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close notification"
+        aria-label={isDari ? 'بستن اعلان' : 'Close notification'}
         className={`shrink-0 rounded-md p-0.5 opacity-70 transition hover:opacity-100 ${style.textColor}`}
       >
         <X size={17} />

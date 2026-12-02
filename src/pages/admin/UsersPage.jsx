@@ -9,48 +9,95 @@ import {
   X,
 } from "lucide-react";
 
+import { useLanguage } from "../../contexts/LanguageContext";
 import userService from "../../services/userService";
 import UserCard from "../../components/admin/UserCard";
 import Pagination from "../../components/common/Pagination";
 import UserDetailsDrawer from "../../components/admin/UserDetailsDrawer";
 import UserEditModal from "../../components/admin/UserEditModal";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
-
-const roles = [
-  {
-    label: "All Users",
-    value: "",
-    icon: Users,
-    activeClass: "bg-indigo-600 text-white shadow-md shadow-indigo-200",
-    inactiveClass:
-      "border-indigo-100 bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100",
-  },
-  {
-    label: "Students",
-    value: "student",
-    icon: UserRound,
-    activeClass: "bg-emerald-600 text-white shadow-md shadow-emerald-200",
-    inactiveClass:
-      "border-emerald-100 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100",
-  },
-  {
-    label: "Teachers",
-    value: "teacher",
-    icon: GraduationCap,
-    activeClass: "bg-sky-600 text-white shadow-md shadow-sky-200",
-    inactiveClass: "border-sky-100 bg-sky-50/70 text-sky-700 hover:bg-sky-100",
-  },
-  {
-    label: "Admins",
-    value: "admin",
-    icon: ShieldCheck,
-    activeClass: "bg-violet-600 text-white shadow-md shadow-violet-200",
-    inactiveClass:
-      "border-violet-100 bg-violet-50/70 text-violet-700 hover:bg-violet-100",
-  },
-];
+import UserForm from "../../components/admin/UserForm";
 
 function UsersPage() {
+  const { isDari } = useLanguage();
+
+  const text = {
+    title: isDari ? "مدیریت کاربران" : "Users Management",
+    description: isDari
+      ? "مدیریت شاگردان، استادان و مدیران سیستم."
+      : "Manage students, teachers and administrators.",
+    addUser: isDari ? "افزودن کاربر جدید" : "Add New User",
+    allUsers: isDari ? "همه کاربران" : "All Users",
+    admins: isDari ? "مدیران" : "Admins",
+    teachers: isDari ? "استادان" : "Teachers",
+    students: isDari ? "شاگردان" : "Students",
+    search: isDari
+      ? "جستجو بر اساس نام یا ایمیل..."
+      : "Search users by name or email...",
+    clearSearch: isDari ? "پاک کردن جستجو" : "Clear search",
+    usersFound: isDari ? "کاربر یافت شد" : "users found",
+    loading: isDari ? "در حال بارگذاری کاربران..." : "Loading users...",
+    updating: isDari ? "در حال به‌روزرسانی کاربران..." : "Updating users...",
+    unableToLoad: isDari
+      ? "بارگذاری کاربران ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Unable to load users. Please try again.",
+    tryAgain: isDari ? "تلاش دوباره" : "Try again",
+    noUsers: isDari ? "هیچ کاربری یافت نشد" : "No users found",
+    noUsersDescription: isDari
+      ? "لطفاً عبارت جستجو یا فیلتر نقش را تغییر دهید."
+      : "Try changing your search or role filter.",
+    deleteUser: isDari ? "حذف کاربر" : "Delete User",
+    deleteConfirmation: isDari
+      ? (name) =>
+          `آیا مطمئن هستید که می‌خواهید کاربر «${name}» را حذف کنید؟ این عمل قابل بازگشت نیست.`
+      : (name) =>
+          `Are you sure you want to delete "${name}"? This action cannot be undone.`,
+    cancel: isDari ? "لغو" : "Cancel",
+    failedToCreate: isDari
+      ? "ایجاد کاربر ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Failed to create user. Please try again.",
+    failedToUpdate: isDari
+      ? "به‌روزرسانی کاربر ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Failed to update user. Please try again.",
+    failedToDelete: isDari
+      ? "حذف کاربر ناموفق بود. لطفاً دوباره تلاش کنید."
+      : "Failed to delete user. Please try again.",
+  };
+
+  const roles = [
+    {
+      label: text.allUsers,
+      value: "",
+      icon: Users,
+      activeClass: "bg-indigo-600 text-white shadow-md shadow-indigo-200",
+      inactiveClass:
+        "border-indigo-100 bg-indigo-50/70 text-indigo-600 hover:bg-indigo-100",
+    },
+    {
+      label: text.admins,
+      value: "admin",
+      icon: ShieldCheck,
+      activeClass: "bg-violet-600 text-white shadow-md shadow-violet-200",
+      inactiveClass:
+        "border-violet-100 bg-violet-50/70 text-violet-700 hover:bg-violet-100",
+    },
+    {
+      label: text.teachers,
+      value: "teacher",
+      icon: GraduationCap,
+      activeClass: "bg-sky-600 text-white shadow-md shadow-sky-200",
+      inactiveClass: "border-sky-100 bg-sky-50/70 text-sky-700 hover:bg-sky-100",
+    },
+    {
+      label: text.students,
+      value: "student",
+      icon: UserRound,
+      activeClass: "bg-emerald-600 text-white shadow-md shadow-emerald-200",
+      inactiveClass:
+        "border-emerald-100 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100",
+    },
+  ];
+
   const [users, setUsers] = useState([]);
   const [activeRole, setActiveRole] = useState("");
   const [search, setSearch] = useState("");
@@ -76,6 +123,10 @@ function UsersPage() {
   const [updateError, setUpdateError] = useState("");
   const [deletingUser, setDeletingUser] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [createErrors, setCreateErrors] = useState({});
 
   // Responsive pagination
   useEffect(() => {
@@ -134,8 +185,7 @@ function UsersPage() {
         if (cancelled) return;
 
         setError(
-          err.response?.data?.message ||
-            "Unable to load users. Please try again.",
+          err.response?.data?.message || text.unableToLoad,
         );
       } finally {
         if (!cancelled) {
@@ -157,6 +207,31 @@ function UsersPage() {
     setPage(1);
   };
 
+  const handleCreateUser = async (userData) => {
+    setIsCreating(true);
+    setCreateError("");
+    setCreateErrors({});
+
+    try {
+      await userService.createUser(userData);
+
+      setIsAddUserOpen(false);
+      setRefreshKey((prev) => prev + 1);
+    } catch (err) {
+      const responseData = err.response?.data;
+
+      if (responseData?.errors) {
+        setCreateErrors(responseData.errors);
+      }
+
+      setCreateError(
+        responseData?.message || text.failedToCreate,
+      );
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   // Retry loading users
   const handleRetry = () => {
     setRefreshKey((current) => current + 1);
@@ -174,7 +249,6 @@ function UsersPage() {
       setEditingUser(null);
       setUpdateError("");
 
-      // Refresh users list
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
       const response = error.response?.data;
@@ -186,7 +260,7 @@ function UsersPage() {
       setUpdateError(
         validationErrors ||
           response?.message ||
-          "Failed to update user. Please try again.",
+          text.failedToUpdate,
       );
     } finally {
       setIsUpdating(false);
@@ -202,14 +276,11 @@ function UsersPage() {
       await userService.deleteUser(deletingUser.id);
 
       setDeletingUser(null);
-
-      // Refresh users list
       setRefreshKey((prev) => prev + 1);
     } catch (error) {
       const response = error.response?.data;
 
-      setError(response?.message || "Failed to delete user. Please try again.");
-
+      setError(response?.message || text.failedToDelete);
       setDeletingUser(null);
     } finally {
       setIsDeleting(false);
@@ -222,23 +293,26 @@ function UsersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[15px] font-bold text-slate-800 sm:text-base">
-            Users Management
+            {text.title}
           </h1>
 
           <p className="mt-1 text-[10px] text-slate-500 sm:text-[11px]">
-            Manage students, teachers and administrators.
+            {text.description}
           </p>
         </div>
 
         {/* Add User - Keep Current Style */}
         <button
           type="button"
-          disabled
-          title="User creation will be available soon"
-          className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 px-4 py-2.5 text-xs font-semibold text-white opacity-60 shadow-md shadow-indigo-200"
+          onClick={() => {
+            setCreateError("");
+            setCreateErrors({});
+            setIsAddUserOpen(true);
+          }}
+          className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-200 transition hover:shadow-lg"
         >
           <Users size={15} />
-          Add New User
+          {text.addUser}
         </button>
       </div>
 
@@ -278,9 +352,10 @@ function UsersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search users by name or email..."
+            placeholder={text.search}
             className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-[11px] text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 placeholder:text-[10px]"
           />
+
           {search && (
             <button
               type="button"
@@ -288,7 +363,7 @@ function UsersPage() {
                 setSearch("");
                 setPage(1);
               }}
-              aria-label="Clear search"
+              aria-label={text.clearSearch}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
             >
               <X size={15} />
@@ -297,7 +372,7 @@ function UsersPage() {
         </div>
 
         <span className="text-[10px] font-medium text-slate-500 sm:text-[11px]">
-          {pagination.total} users found
+          {pagination.total} {text.usersFound}
         </span>
       </div>
 
@@ -307,7 +382,7 @@ function UsersPage() {
           <RefreshCw size={18} className="animate-spin text-indigo-600" />
 
           <span className="ml-2 text-[11px] text-slate-500">
-            Loading users...
+            {text.loading}
           </span>
         </div>
       )}
@@ -322,7 +397,7 @@ function UsersPage() {
             onClick={handleRetry}
             className="mt-3 text-[11px] font-semibold text-rose-700 underline"
           >
-            Try again
+            {text.tryAgain}
           </button>
         </div>
       )}
@@ -331,7 +406,7 @@ function UsersPage() {
       {loading && users.length > 0 && (
         <div className="flex items-center justify-center gap-2 text-[10px] text-indigo-600">
           <RefreshCw size={12} className="animate-spin" />
-          Updating users...
+          {text.updating}
         </div>
       )}
 
@@ -341,11 +416,11 @@ function UsersPage() {
           <Users size={30} className="mx-auto text-slate-300" />
 
           <h3 className="mt-3 text-xs font-semibold text-slate-700">
-            No users found
+            {text.noUsers}
           </h3>
 
           <p className="mt-1 text-[11px] text-slate-500">
-            Try changing your search or role filter.
+            {text.noUsersDescription}
           </p>
         </div>
       )}
@@ -405,15 +480,24 @@ function UsersPage() {
           }
         }}
         onConfirm={handleDeleteUser}
-        title="Delete User"
+        title={text.deleteUser}
         message={
           deletingUser
-            ? `Are you sure you want to delete "${deletingUser.name}"? This action cannot be undone.`
+            ? text.deleteConfirmation(deletingUser.name)
             : ""
         }
-        confirmText="Delete User"
-        cancelText="Cancel"
+        confirmText={text.deleteUser}
+        cancelText={text.cancel}
         loading={isDeleting}
+      />
+
+      <UserForm
+        isOpen={isAddUserOpen}
+        onClose={() => setIsAddUserOpen(false)}
+        onSubmit={handleCreateUser}
+        isSubmitting={isCreating}
+        errors={createErrors}
+        error={createError}
       />
     </div>
   );

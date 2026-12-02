@@ -8,25 +8,43 @@ import {
     Hash,
 } from 'lucide-react';
 
-const roleStyles = {
-    admin: {
-        label: 'Administrator',
-        color: 'bg-violet-100 text-violet-700',
-        icon: ShieldCheck,
-    },
-    teacher: {
-        label: 'Teacher',
-        color: 'bg-sky-100 text-sky-700',
-        icon: GraduationCap,
-    },
-    student: {
-        label: 'Student',
-        color: 'bg-emerald-100 text-emerald-700',
-        icon: BookOpen,
-    },
-};
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function UserDetailsDrawer({ user, onClose }) {
+    const { isDari } = useLanguage();
+
+    const text = {
+        administrator: isDari ? 'مدیر سیستم' : 'Administrator',
+        teacher: isDari ? 'استاد' : 'Teacher',
+        student: isDari ? 'شاگرد' : 'Student',
+        userDetails: isDari ? 'جزئیات کاربر' : 'User Details',
+        accountInformation: isDari ? 'معلومات حساب کاربری' : 'User account information',
+        close: isDari ? 'بستن' : 'Close',
+        personalInformation: isDari ? 'معلومات شخصی' : 'Personal Information',
+        fullName: isDari ? 'نام کامل' : 'Full Name',
+        emailAddress: isDari ? 'آدرس ایمیل' : 'Email Address',
+        accountRole: isDari ? 'نقش حساب کاربری' : 'Account Role',
+        userId: isDari ? 'شناسه کاربر' : 'User ID',
+    };
+
+    const roleStyles = {
+        admin: {
+            label: text.administrator,
+            color: 'bg-violet-100 text-violet-700',
+            icon: ShieldCheck,
+        },
+        teacher: {
+            label: text.teacher,
+            color: 'bg-sky-100 text-sky-700',
+            icon: GraduationCap,
+        },
+        student: {
+            label: text.student,
+            color: 'bg-emerald-100 text-emerald-700',
+            icon: BookOpen,
+        },
+    };
+
     if (!user) return null;
 
     const role = roleStyles[user.role] || roleStyles.student;
@@ -63,18 +81,18 @@ function UserDetailsDrawer({ user, onClose }) {
                             id="user-details-title"
                             className="text-[13px] font-bold text-slate-800"
                         >
-                            User Details
+                            {text.userDetails}
                         </h2>
 
                         <p className="mt-0.5 text-[10px] text-slate-400">
-                            User account information
+                            {text.accountInformation}
                         </p>
                     </div>
 
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={text.close}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                     >
                         <X size={15} />
@@ -102,7 +120,7 @@ function UserDetailsDrawer({ user, onClose }) {
                 <div className="px-4 pb-4">
 
                     <h4 className="mb-3 text-[11px] font-bold text-slate-700">
-                        Personal Information
+                        {text.personalInformation}
                     </h4>
 
                     <div className="space-y-2">
@@ -115,7 +133,7 @@ function UserDetailsDrawer({ user, onClose }) {
 
                             <div className="min-w-0">
                                 <p className="text-[9px] text-slate-400">
-                                    Full Name
+                                    {text.fullName}
                                 </p>
 
                                 <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-700">
@@ -132,7 +150,7 @@ function UserDetailsDrawer({ user, onClose }) {
 
                             <div className="min-w-0">
                                 <p className="text-[9px] text-slate-400">
-                                    Email Address
+                                    {text.emailAddress}
                                 </p>
 
                                 <p className="mt-0.5 break-all text-[11px] font-semibold text-slate-700">
@@ -149,7 +167,7 @@ function UserDetailsDrawer({ user, onClose }) {
 
                             <div>
                                 <p className="text-[9px] text-slate-400">
-                                    Account Role
+                                    {text.accountRole}
                                 </p>
 
                                 <p className="mt-0.5 text-[11px] font-semibold capitalize text-slate-700">
@@ -166,7 +184,7 @@ function UserDetailsDrawer({ user, onClose }) {
 
                             <div>
                                 <p className="text-[9px] text-slate-400">
-                                    User ID
+                                    {text.userId}
                                 </p>
 
                                 <p className="mt-0.5 text-[11px] font-bold text-indigo-700">

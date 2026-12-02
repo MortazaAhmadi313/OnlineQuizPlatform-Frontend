@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import { useLanguage } from '../../contexts/LanguageContext'
 
 function Modal({
   isOpen,
@@ -8,6 +9,8 @@ function Modal({
   children,
   size = 'md',
 }) {
+  const { isDari } = useLanguage()
+
   useEffect(() => {
     if (!isOpen) return
 
@@ -61,14 +64,14 @@ function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={isDari ? 'بستن پنجره' : 'Close modal'}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="max-h-[75vh] overflow-y-auto p-5">
+        <div className="max-h-[85vh] overflow-y-auto p-4">
           {children}
         </div>
       </div>
